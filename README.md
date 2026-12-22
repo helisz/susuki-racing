@@ -71,9 +71,10 @@ node examples/sectorzero/build-web.js --out out/sectorzero-web
 
 Verified before this branch was cut: `cargo test --release` (76 engine tests + 21 save tests + 1 web-pack test + 2
 doc tests), `cargo test --release --example sectorzero` (10/10), the field `--bench --scene fight-test` (all PASS),
-and `sectorzero --bench` (PASS: clears all 3 waves in 31.0 s, 40 kills, 137 trigger pulls). The browser build was
-compiled and emitted, but cannot be smoke-tested here because the sandbox blocks launching Chrome; how it plays in a
-browser is for a person to check.
+and `sectorzero --bench` (PASS: clears all 3 waves in 31.0 s, 40 kills, 137 trigger pulls). The browser build in
+`public/` was smoke-tested in headless Chrome 159 with WebGPU: the title screen draws, clicking Start enters the
+fight, moving and holding fire changes the picture, and there are no console errors or warnings. How the game feels
+and sounds to a person, and the full three-wave run in a browser, are still for a person to check.
 
 ## Credits and license
 

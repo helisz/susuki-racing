@@ -117,7 +117,20 @@ node examples/sectorzero/tools/make-art.js
 The game starts with `app::main_with(&["assets", "examples/sectorzero/assets"], ...)`, so the shared Susuki assets
 (flat effect sheets `spark`, `hit`, `blood`, `dust`) are loaded first and Sector Zero's own sheets (`sz-*`) after them.
 
-## A note on lighting
+## Browser build
++
++```sh
++node examples/sectorzero/build-web.js            # writes out/sectorzero-web/ (index.html, sectorzero.js, sectorzero_bg.wasm, ~8 MB)
++```
++
++One-time setup: `rustup target add wasm32-unknown-unknown` and `cargo install wasm-bindgen-cli --version 0.2.130`.
++The script packs the shared assets, this game's assets, levels and music into `target/sectorzero.pack` (embedded in
++the wasm), builds the wasm32 example, runs `wasm-bindgen --target web` and copies `web.html` as `index.html`. The page
++checks `navigator.gpu` and shows a loading bar with the keyboard hints. It was smoke-tested in headless Chrome 159
++with WebGPU: the title screen draws, clicking Start enters the fight, moving and holding fire changes the picture and
++there are no console errors or warnings.
++
++## A note on lighting
 
 Susuki's light pass samples a flat sprite's light at the ground point *one whole sprite height below the pixel*
 (in screen y, divided by the squash). At this camera tilt that is roughly 20–60 world px in +y for our sprites, while
