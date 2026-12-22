@@ -11,5 +11,4 @@ pages:
     paths:
       - public
   rules:
-    - if: $CI_COMMIT_BRANCH == "prod"
     - if: $CI_COMMIT_BRANCH == "main"

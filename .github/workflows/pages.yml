@@ -2,7 +2,7 @@ name: Deploy Sector Zero to GitHub Pages
 
 on:
   push:
-    branches: [prod]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
