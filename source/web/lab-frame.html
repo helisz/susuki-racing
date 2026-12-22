@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab scene</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101216; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; outline: none; image-rendering: pixelated; }
+  #status { position: fixed; left: 10px; bottom: 8px; right: 10px; color: #ffb4a8; font: 13px/1.4 ui-monospace, monospace; white-space: pre-wrap; text-shadow: 0 1px 2px #000; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+<div id="status"></div>
+<script type="module">
+  // One scene of examples/lab, chosen by what follows the address (?scene=pointer&ui=sharp): the program reads that
+  // itself. This page only starts it and tells the page around it (lab.html) what happened.
+  const tell = (kind, more) => parent.postMessage({ lab: true, kind, ...more }, location.origin);
+  const text = (x) => (x && x.stack) || (x && x.message) || String(x);
+  const expected = (m) => m.includes("Using exceptions for control flow");
+  addEventListener("error", (e) => { if (!expected(text(e.error || e.message))) tell("error", { text: text(e.error || e.message) }); });
+  addEventListener("unhandledrejection", (e) => { if (!expected(text(e.reason))) tell("error", { text: text(e.reason) }); });
+  for (const level of ["error", "warn"]) {
+    const was = console[level].bind(console);
+    console[level] = (...parts) => { was(...parts); tell(level === "error" ? "error" : "warning", { text: parts.map(text).join(" ") }); };
+  }
+  const canvas = document.getElementById("game");
+  const status = document.getElementById("status");
+  new MutationObserver(() => { if (status.textContent) tell("error", { text: status.textContent }); }).observe(status, { childList: true, characterData: true, subtree: true });
+  addEventListener("click", () => canvas.focus());
+
+  if (!navigator.gpu) {
+    status.textContent = "This browser does not have WebGPU.";
+  } else {
+    try {
+      const { default: init } = await import("./pkg/lab.js");
+      try {
+        await init();
+      } catch (e) {
+        if (!expected(text(e))) throw e;
+      }
+      canvas.focus();
+      tell("started", {});
+    } catch (e) {
+      status.textContent = text(e);
+    }
+  }
+
+  // Frames a second, and whether anything is on the canvas: once a second a small copy of it is read back. The copy
+  // has to be made after the program has drawn and before the browser shows the frame, so it is asked for from a
+  // timer: that puts it behind the program in the next frame's queue.
+  const probe = document.createElement("canvas");
+  probe.width = 64; probe.height = 36;
+  const pen = probe.getContext("2d", { willReadFrequently: true });
+  let frames = 0, since = performance.now(), colours = -1;
+  const look = () => {
+    try {
+      pen.clearRect(0, 0, probe.width, probe.height);
+      pen.drawImage(canvas, 0, 0, probe.width, probe.height);
+      const px = pen.getImageData(0, 0, probe.width, probe.height).data;
+      const seen = new Set();
+      for (let i = 0; i < px.length; i += 4) seen.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
+      colours = Math.max(colours, seen.size);
+    } catch (e) { /* a browser that will not copy a WebGPU canvas: say nothing */ }
+  };
+  const tick = (now) => {
+    frames++;
+    if (now - since >= 1000) {
+      tell("frame", { fps: Math.round(frames * 1000 / (now - since)), colours, size: [canvas.width, canvas.height], title: document.title });
+      frames = 0; since = now;
+      setTimeout(() => requestAnimationFrame(look), 0);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+{
+ "sheets": [
+  {
+   "id": "sz-bullet",
+   "file": "sprites/sz-bullet.png",
+   "frameW": 12,
+   "frameH": 12,
+   "pivot": [
+    6,
+    6
+   ],
+   "height": 8,
+   "additive": true,
+   "glow": true,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 1,
+     "fps": 1,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "sz-rocket",
+   "file": "sprites/sz-rocket.png",
+   "frameW": 16,
+   "frameH": 16,
+   "pivot": [
+    8,
+    8
+   ],
+   "height": 8,
+   "additive": false,
+   "glow": true,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 2,
+     "fps": 12,
+     "loop": true
+    }
+   }
+  },
+  {
+   "id": "sz-acid",
+   "file": "sprites/sz-acid.png",
+   "frameW": 12,
+   "frameH": 12,
+   "pivot": [
+    6,
+    6
+   ],
+   "height": 6,
+   "additive": false,
+   "glow": true,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 2,
+     "fps": 8,
+     "loop": true
+    }
+   }
+  },
+  {
+   "id": "sz-muzzle",
+   "file": "sprites/sz-muzzle.png",
+   "frameW": 24,
+   "frameH": 24,
+   "pivot": [
+    12,
+    12
+   ],
+   "height": 12,
+   "additive": true,
+   "glow": true,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 3,
+     "fps": 32,
+     "loop": true
+    }
+   }
+  },
+  {
+   "id": "sz-ichor",
+   "file": "sprites/sz-ichor.png",
+   "frameW": 12,
+   "frameH": 12,
+   "pivot": [
+    6,
+    6
+   ],
+   "height": 6,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 5,
+     "fps": 14,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "sz-glow",
+   "file": "sprites/sz-glow.png",
+   "frameW": 16,
+   "frameH": 16,
+   "pivot": [
+    8,
+    8
+   ],
+   "height": 8,
+   "additive": true,
+   "glow": true,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 1,
+     "fps": 1,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "sz-shell",
+   "file": "sprites/sz-shell.png",
+   "frameW": 8,
+   "frameH": 8,
+   "pivot": [
+    4,
+    5
+   ],
+   "height": 2,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 1,
+     "fps": 1,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "sz-coin",
+   "file": "sprites/sz-coin.png",
+   "frameW": 12,
+   "frameH": 12,
+   "pivot": [
+    6,
+    9
+   ],
+   "height": 5,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "shadow": 3
+  },
+  {
+   "id": "sz-medkit",
+   "file": "sprites/sz-medkit.png",
+   "frameW": 16,
+   "frameH": 16,
+   "pivot": [
+    8,
+    12
+   ],
+   "height": 5,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 2,
+     "fps": 4,
+     "loop": true
+    }
+   },
+   "shadow": 5
+  },
+  {
+   "id": "sz-ammo",
+   "file": "sprites/sz-ammo.png",
+   "frameW": 16,
+   "frameH": 16,
+   "pivot": [
+    8,
+    12
+   ],
+   "height": 5,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 2,
+     "fps": 4,
+     "loop": true
+    }
+   },
+   "shadow": 5
+  },
+  {
+   "id": "sz-armor",
+   "file": "sprites/sz-armor.png",
+   "frameW": 16,
+   "frameH": 16,
+   "pivot": [
+    8,
+    12
+   ],
+   "height": 5,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 2,
+     "fps": 3,
+     "loop": true
+    }
+   },
+   "shadow": 5
+  },
+  {
+   "id": "sz-crate",
+   "file": "sprites/sz-crate.png",
+   "frameW": 24,
+   "frameH": 24,
+   "pivot": [
+    12,
+    20
+   ],
+   "height": 16,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 1,
+     "fps": 1,
+     "loop": false
+    }
+   },
+   "shadow": 9
+  },
+  {
+   "id": "sz-barrel",
+   "file": "sprites/sz-barrel.png",
+   "frameW": 24,
+   "frameH": 24,
+   "pivot": [
+    12,
+    20
+   ],
+   "height": 20,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 1,
+     "fps": 1,
+     "loop": false
+    }
+   },
+   "shadow": 8
+  },
+  {
+   "id": "sz-player",
+   "file": "sprites/sz-player.png",
+   "frameW": 32,
+   "frameH": 32,
+   "pivot": [
+    16,
+    20
+   ],
+   "height": 26,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "dirs": 8,
+     "frames": 2,
+     "fps": 3,
+     "loop": true
+    },
+    "run": {
+     "row": 8,
+     "dirs": 8,
+     "frames": 6,
+     "fps": 12,
+     "loop": true
+    }
+   },
+   "shadow": 8
+  },
+  {
+   "id": "sz-runner",
+   "file": "sprites/sz-runner.png",
+   "frameW": 24,
+   "frameH": 24,
+   "pivot": [
+    12,
+    15
+   ],
+   "height": 10,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "walk": {
+     "row": 0,
+     "dirs": 8,
+     "frames": 4,
+     "fps": 11,
+     "loop": true
+    }
+   },
+   "shadow": 4
+  },
+  {
+   "id": "sz-spitter",
+   "file": "sprites/sz-spitter.png",
+   "frameW": 32,
+   "frameH": 32,
+   "pivot": [
+    16,
+    20
+   ],
+   "height": 18,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "walk": {
+     "row": 0,
+     "dirs": 8,
+     "frames": 4,
+     "fps": 7,
+     "loop": true
+    }
+   },
+   "shadow": 6
+  },
+  {
+   "id": "sz-brute",
+   "file": "sprites/sz-brute.png",
+   "frameW": 48,
+   "frameH": 48,
+   "pivot": [
+    24,
+    30
+   ],
+   "height": 30,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "walk": {
+     "row": 0,
+     "dirs": 8,
+     "frames": 4,
+     "fps": 6,
+     "loop": true
+    }
+   },
+   "shadow": 13
+  },
+  {
+   "id": "sz-kamikaze",
+   "file": "sprites/sz-kamikaze.png",
+   "frameW": 24,
+   "frameH": 24,
+   "pivot": [
+    12,
+    15
+   ],
+   "height": 12,
+   "additive": false,
+   "glow": true,
+   "anims": {
+    "walk": {
+     "row": 0,
+     "dirs": 8,
+     "frames": 4,
+     "fps": 10,
+     "loop": true
+    }
+   }
+  },
+  {
+   "id": "sz-spawner",
+   "file": "sprites/sz-spawner.png",
+   "frameW": 48,
+   "frameH": 48,
+   "pivot": [
+    24,
+    32
+   ],
+   "height": 26,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 4,
+     "fps": 5,
+     "loop": true
+    }
+   },
+   "shadow": 15
+  }
+ ]
+}

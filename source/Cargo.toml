@@ -1,0 +1,42 @@
+[package]
+name = "susuki"
+version = "0.1.0"
+edition = "2021"
+description = "Susuki: an agent-friendly game engine for pixel-art games, running on WebGPU"
+license = "MIT"
+
+[dependencies]
+wgpu = "31"
+winit = "0.30"
+pollster = "0.4"
+bytemuck = { version = "1", features = ["derive"] }
+png = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+gilrs = "0.11.2"
+web-time = "1"
+rodio = { version = "0.23", default-features = false, features = ["playback", "mp3", "vorbis", "flac", "wav"] }
+
+# the browser build (tools/build-web.js)
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+rodio = { version = "0.23", default-features = false, features = ["wasm-bindgen"] }
+wasm-bindgen-futures = "0.4"
+console_error_panic_hook = "0.1"
+web-sys = { version = "0.3", features = ["console", "Document", "Element", "HtmlCanvasElement", "Location", "Node", "Storage", "Window"] }
+
+[profile.release]
+opt-level = 3
+debug = false
+
+[profile.dev]
+opt-level = 1
+
+# Viraj decodes lossless race sheets on desktop and WebAssembly.
+[dev-dependencies]
+flate2 = "1"
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2 = "0.5.3"
+objc2-app-kit = { version = "0.2.2", features = ["NSSound"] }
+objc2-foundation = { version = "0.2.2", features = ["NSString"] }

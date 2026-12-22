@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Susuki lab: engine features in a browser</title>
+<link rel="icon" href="img/icon.png">
+<style>
+  :root { --bg: #14121f; --panel: #1c1a2b; --line: #34304a; --text: #dfe3ee; --dim: #9a98ad; --ok: #7cce76; --bad: #e8695a; --warn: #ecbe60; --pick: #2c2944; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+  body { display: grid; grid-template: auto 1fr / 220px minmax(0, 1fr) 340px; }
+  header { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 600; }
+  header .sum { color: var(--dim); margin-left: auto; }
+  button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+  button:hover { border-color: var(--dim); }
+  button[aria-pressed="true"] { background: var(--pick); border-color: var(--text); }
+  button:focus-visible, a:focus-visible, nav button:focus-visible { outline: 2px solid var(--warn); outline-offset: 1px; }
+  nav { overflow-y: auto; border-right: 1px solid var(--line); padding: 8px; }
+  nav h2, aside h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 12px 6px 4px; font-weight: 600; }
+  nav button { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; border-color: transparent; background: none; padding: 6px 8px; }
+  nav button[aria-selected="true"] { background: var(--pick); border-color: var(--line); }
+  .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.part { background: var(--warn); }
+  main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+  #variants { display: flex; gap: 6px; padding: 8px 12px; flex-wrap: wrap; align-items: center; }
+  #variants span { color: var(--dim); margin-right: 4px; }
+  #stage { position: relative; min-height: 0; background: #000; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #auto { padding: 7px 12px; border-top: 1px solid var(--line); font: 12px/1.5 ui-monospace, monospace; color: var(--dim); min-height: 34px; white-space: pre-wrap; max-height: 120px; overflow-y: auto; }
+  #auto .ok { color: var(--ok); } #auto .bad { color: var(--bad); } #auto .warn { color: var(--warn); }
+  aside { overflow-y: auto; border-left: 1px solid var(--line); padding: 8px 14px 20px; }
+  aside h3 { font-size: 16px; margin: 8px 0 2px; }
+  aside p { margin: 4px 0 8px; color: var(--dim); }
+  .check { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .check .marks { display: flex; gap: 4px; align-self: start; }
+  .check button { padding: 2px 8px; font-size: 12px; }
+  .check button.yes[aria-pressed="true"] { background: #25492a; border-color: var(--ok); }
+  .check button.no[aria-pressed="true"] { background: #5a231e; border-color: var(--bad); }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--panel); }
+  ul.keys { margin: 4px 0; padding-left: 18px; color: var(--dim); }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; max-width: 760px; width: 90vw; }
+  dialog pre { font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; max-height: 60vh; overflow: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
+  @media (max-width: 900px) {
+    body { grid-template: auto auto 60vh auto / 1fr; height: auto; }
+    nav { border-right: 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 2px; }
+    nav h2 { display: none; } nav button { width: auto; }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Susuki lab</h1>
+  <button id="runall" title="Open every scene in turn and note whether it starts, draws and stays free of errors">Run every scene</button>
+  <button id="report">Report</button>
+  <button id="reset" title="Forget every tick and every automatic result">Clear results</button>
+  <span class="sum" id="sum"></span>
+</header>
+<nav id="tabs" role="tablist" aria-label="Scenes"></nav>
+<main>
+  <div id="variants"></div>
+  <div id="stage"><iframe id="view" title="The scene" allow="fullscreen"></iframe></div>
+  <div id="auto" aria-live="polite"></div>
+</main>
+<aside id="side"></aside>
+<dialog id="box"><h3 style="margin-top:0">Report</h3><pre id="out"></pre><button id="copy">Copy</button> <button id="shut">Close</button></dialog>
+
+<script>
+  // One tab for every engine feature that needs a real browser to prove. Each tab is a scene of examples/lab,
+  // shown in a frame (lab-frame.html) so that every tab starts the program afresh. `q` is what the program is given;
+  // a variant adds to it. `look` is what a person should see; the page itself notes only that a scene starts, draws
+  // and reports no error.
+  const KEYS = [["Q", "E", "turn the camera"], ["T", "G", "tilt it"], ["1", "2", "3", "4", "pixel size"], ["N", "time of day"], ["B", "weather"], ["P", "dither"], ["O", "outlines"]];
+  const TABS = [
+    { group: "Screen", id: "pointer", name: "Pointer and UI size", q: "scene=pointer",
+      about: "What the UI is told about the window, the picture and the mouse. This is the part that has never run outside a test.",
+      variants: [["In the picture", ""], ["Sharp", "ui=sharp"], ["One to one", "ui=native"]],
+      look: ["The cross sits exactly under the mouse pointer, everywhere in the frame",
+        "The three buttons light up under the pointer, and a click adds one to the count",
+        "The red and white corner marks touch all four corners of the frame",
+        "The gold rings stay on the lanterns' feet when you turn (Q, E), tilt (T, G) and change pixel size (1 to 4)",
+        "With Sharp and One to one the text is finer than the scene's pixels, and the cross still sits under the pointer",
+        "Holding the mouse button turns the cross red and counts seconds"] },
+    { group: "Screen", id: "hud", name: "HUD shapes", q: "scene=hud",
+      about: "Dials, a minimap, pies, lines and slanted bars over a driving stand-in. WASD or the arrows steer.",
+      variants: [["In the picture", ""], ["Sharp", "ui=sharp"], ["One to one", "ui=native"]],
+      look: ["Round shapes are round, with no gaps or doubled pixels where pies meet",
+        "The needle and the lines move smoothly, without flicker",
+        "With Sharp the HUD is crisp while the city stays coarse",
+        "The DRIVER label stays over the driver as the camera moves and turns",
+        "Resizing the browser window keeps the HUD in the corners and in proportion"] },
+    { group: "Screen", id: "director", name: "Own camera and drawing", q: "scene=director",
+      about: "A program that sets its own camera, tilt, picture size, light shader, extra objects and draw passes.",
+      variants: [["In the picture", ""], ["Sharp", "ui=sharp"]],
+      look: ["The camera circles the driver and nods by itself; Q and E do nothing",
+        "The picture keeps its shape (400 x 225) with bars beside it, at a whole-number scale, when the frame's shape changes",
+        "A gunship flies over the driver, and a road is drawn ahead on the ground",
+        "The ground is lit by the program's own shader (a light follows the driver)",
+        "With Sharp the HUD covers the bars too"] },
+    { group: "Stacks", id: "see-through", name: "See-through and tint", q: "scene=see-through",
+      about: "Half see-through objects in front of and behind solid ones, a row of lanterns fading out, tinted ghosts and a see-through character.",
+      variants: [["Noon", ""], ["Night", "day=0.02"], ["Rain", "rain=1"], ["Fog", "fog=0.6"]],
+      look: ["A see-through object is evenly see-through: no darker bands where its slices overlap",
+        "Solid things behind show through; solid things in front hide it",
+        "At night the see-through lanterns still glow",
+        "Turning the camera (Q, E) shows no flicker or popping between see-through and solid things"] },
+    { group: "Stacks", id: "tilt", name: "Roll and pitch", q: "scene=roll-shrine@2&scale=1",
+      about: "One object thirteen times, from upright through a full turn, resting on the ground.",
+      variants: [["Roll a shrine", ""], ["Roll a lantern", "scene=roll-lantern@1.5"], ["Pitch a car", "scene=pitch-car"], ["Pitch a pine", "scene=pitch-pine"], ["Tumble a shrine", "scene=tumble-shrine@2"]],
+      look: ["Every copy is solid: no holes or gaps between slices at any angle",
+        "Turning the camera all the way round (hold Q) never shows through an object",
+        "Each has a shadow that fits how it lies",
+        "Tilting the camera (T, G) keeps them resting on the ground"] },
+    { group: "Stacks", id: "fall", name: "Falling over", q: "scene=fall-pine",
+      about: "An object that falls over and gets up again, forever.",
+      variants: [["A pine", ""], ["A shrine", "scene=fall-shrine@2"], ["A lantern", "scene=fall-lantern@1.5"], ["An apartment", "scene=fall-apartment"]],
+      look: ["The fall is smooth, with no jump at the moment it starts",
+        "The shadow grows smoothly with the fall",
+        "Nothing sinks into the ground or floats above it"] },
+    { group: "Stacks", id: "grove", name: "Shared scenery", q: "scene=grove&scale=1",
+      about: "The same grove drawn with and without shared layers. A walker moves through the clearing.",
+      variants: [["Shared", ""], ["Ordinary", "scene=grove-plain"]],
+      look: ["Both modes show the same trees and shadows as the camera turns",
+        "The grass sways in the wind and flattens under the walker"] },
+    { group: "Stacks", id: "speed", name: "Animation speed", q: "scene=speed-walker",
+      about: "The same object four times: full speed, half speed, frozen and backwards.",
+      variants: [["A walker", ""], ["A gunship", "scene=speed-gunship"]],
+      look: ["From left to right: normal, half as fast, still, and running backwards"] },
+    { group: "Stacks", id: "mixed", name: "Awkward mixtures", q: "scene=mixed&scale=1",
+      about: "Tilted and see-through at once, tilted with a scale, a flash and a tint, tilted things through each other, tilted moving parts.",
+      variants: [["Noon", ""], ["Night", "day=0.02"]],
+      look: ["Nothing flickers or shows holes while the camera turns",
+        "The tilted walker's legs and the gunship's lamps still move and blink"] },
+    { group: "Ground", id: "tiles", name: "Tiles and shadows", q: "scene=tiles",
+      about: "A painted path with markings, turned and mirrored tiles, under objects and their shadows.",
+      variants: [["Hard shadows", ""], ["Soft edges", "shadow-edge=2&dither=fine"], ["Night", "day=0.02"], ["Rain and fog", "rain=1&fog=0.5"]],
+      look: ["The tiles are sharp and stay fixed to the ground while the camera turns and tilts",
+        "Markings stay readable inside shadows",
+        "With Soft edges the shadow's rim is a dither pattern that does not crawl as the camera moves (WASD)",
+        "At night the lanterns light the tiles like the ground around them"] },
+    { group: "Ground", id: "combo", name: "Everything on tiles", q: "scene=combo",
+      about: "A falling pine, a shrine fading in and out, and a tinted car pitching as it turns, on tiles with soft shadow edges.",
+      variants: [["Noon", ""], ["Night", "day=0.02"]],
+      look: ["The tiles show through the shrine as it fades",
+        "The pine falls across the path without holes, and its shadow lies on the tiles",
+        "The car pitches and turns without sinking into the path"] },
+    { group: "Game", id: "cutscene", name: "Cutscene", q: "scene=cutscene",
+      about: "A cutscene over a running scene. The lamplighter walks to two lanterns and lights them while the camera follows. Space skips it; it plays again after a moment.",
+      variants: [["Dusk", ""], ["Night", "day=0.02"]],
+      look: ["The camera glides away from the game's view and back, with no jump at either end",
+        "Each lantern lights as the lamplighter reaches it",
+        "A pale see-through shrine fades in and out beside the first lantern, and the pine is gone while the cutscene plays",
+        "The line of text at the top is hidden during the cutscene and back after it",
+        "After Space, both lanterns are lit and the lamplighter stands by the second, the same as after playing it through"] },
+    { group: "Assets", id: "packs", name: "Two packs", q: "scene=packs",
+      about: "Every tab here loads the shared pack and Lamplighter's own. This one puts objects of both side by side.",
+      variants: [["Both packs", ""]],
+      look: ["Top row: lit lanterns, a pine, a shrine and a car. Bottom row: two unlit lanterns and the lamplighter standing and running",
+        "Every object is whole: none is cut off or shows pieces of another object"] },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("lab:" + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("lab:" + k, JSON.stringify(v)); } catch { /* private mode */ } } };
+  let marks = store.get("marks", {});      // "tab/n" -> "yes" | "no"
+  let autos = store.get("autos", {});      // "tab/variant" -> { started, fps, colours, errors, warnings }
+  let tab = TABS[0], variant = 0, live = null, running = false;
+
+  const query = (t, v) => {
+    const all = new URLSearchParams(t.q);
+    for (const [k, val] of new URLSearchParams(t.variants[v][1])) all.set(k, val);
+    return all.toString().replaceAll("%40", "@");
+  };
+  const key = (t, v) => t.id + "/" + v;
+  const verdict = (a) => !a ? "" : (!a.started || a.errors.length || a.colours === 1) ? "bad" : (a.fps ? "ok" : "part");
+
+  function load(t, v) {
+    tab = t; variant = v;
+    live = { started: false, fps: 0, colours: -1, size: null, errors: [], warnings: [], title: "" };
+    autos[key(t, v)] = live;
+    $("view").src = "lab-frame.html?" + query(t, v);
+    history.replaceState(null, "", "#" + t.id + (v ? "/" + v : ""));
+    draw();
+  }
+
+  function draw() {
+    const nav = $("tabs");
+    nav.textContent = "";
+    let group = "";
+    for (const t of TABS) {
+      if (t.group !== group) { group = t.group; const h = document.createElement("h2"); h.textContent = group; nav.append(h); }
+      const b = document.createElement("button");
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", t === tab);
+      const seen = t.variants.map((_, v) => verdict(autos[key(t, v)])).filter(Boolean);
+      const said = t.look.map((_, n) => marks[t.id + "/" + n]);
+      const dot = document.createElement("span");
+      dot.className = "dot " + (seen.includes("bad") || said.includes("no") ? "bad" : said.every((m) => m === "yes") ? "ok" : (seen.length || said.some(Boolean)) ? "part" : "");
+      b.append(dot, t.name);
+      b.onclick = () => load(t, 0);
+      nav.append(b);
+    }
+    const bar = $("variants");
+    bar.textContent = "";
+    tab.variants.forEach(([name], v) => {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.setAttribute("aria-pressed", v === variant);
+      b.onclick = () => load(tab, v);
+      bar.append(b);
+    });
+    const again = document.createElement("button");
+    again.textContent = "Start again";
+    again.style.marginLeft = "auto";
+    again.onclick = () => load(tab, variant);
+    const alone = document.createElement("a");
+    alone.textContent = "Open alone";
+    alone.href = "lab-frame.html?" + query(tab, variant);
+    alone.target = "_blank";
+    alone.style.color = "var(--dim)";
+    bar.append(again, alone);
+
+    const side = $("side");
+    side.textContent = "";
+    const h = document.createElement("h3"); h.textContent = tab.name;
+    const p = document.createElement("p"); p.textContent = tab.about;
+    const hc = document.createElement("h2"); hc.textContent = "Look for";
+    side.append(h, p, hc);
+    tab.look.forEach((text, n) => {
+      const row = document.createElement("div"); row.className = "check";
+      const what = document.createElement("div"); what.textContent = text;
+      const box = document.createElement("div"); box.className = "marks";
+      for (const [word, value] of [["Yes", "yes"], ["No", "no"]]) {
+        const b = document.createElement("button");
+        b.className = value; b.textContent = word;
+        b.setAttribute("aria-pressed", marks[tab.id + "/" + n] === value);
+        b.setAttribute("aria-label", word + ": " + text);
+        b.onclick = () => { const k = tab.id + "/" + n; if (marks[k] === value) delete marks[k]; else marks[k] = value; store.set("marks", marks); draw(); };
+        box.append(b);
+      }
+      row.append(what, box);
+      side.append(row);
+    });
+    const hk = document.createElement("h2"); hk.textContent = "Keys (click the scene first)";
+    const ul = document.createElement("ul"); ul.className = "keys";
+    for (const k of KEYS) {
+      const li = document.createElement("li");
+      k.slice(0, -1).forEach((name) => { const kb = document.createElement("kbd"); kb.textContent = name; li.append(kb, " "); });
+      li.append(k.at(-1));
+      ul.append(li);
+    }
+    const wasd = document.createElement("li"); wasd.textContent = "WASD or the arrows move the camera, or the driver";
+    ul.append(wasd);
+    side.append(hk, ul);
+    status();
+    const yes = Object.values(marks).filter((m) => m === "yes").length, no = Object.values(marks).filter((m) => m === "no").length;
+    const total = TABS.reduce((n, t) => n + t.look.length, 0);
+    $("sum").textContent = `${yes} of ${total} looked at and right` + (no ? `, ${no} wrong` : "");
+  }
+
+  function status() {
+    const a = live, box = $("auto");
+    box.textContent = "";
+    const add = (cls, text) => { const s = document.createElement("span"); s.className = cls; s.textContent = text; box.append(s); };
+    if (!a) return;
+    add(a.started ? "ok" : "", a.started ? "started" : "starting…");
+    if (a.fps) add("", `   ${a.fps} frames a second` + (document.hidden ? " (this tab is in the background, where browsers slow pages down)" : ""));
+    if (a.size) add("", `   canvas ${a.size[0]} x ${a.size[1]}`);
+    if (a.colours === 1) add("bad", "   the canvas is one flat colour");
+    else if (a.colours > 1) add("ok", `   draws (${a.colours} colours in a sample)`);
+    if (a.title && a.title !== "Lab scene") add("", "\n" + a.title);
+    for (const e of a.errors) add("bad", "\nerror: " + e);
+    for (const w of a.warnings.slice(0, 3)) add("warn", "\nwarning: " + w);
+  }
+
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || !e.data || !e.data.lab || e.source !== $("view").contentWindow || !live) return;
+    const m = e.data;
+    if (m.kind === "started") live.started = true;
+    if (m.kind === "frame") Object.assign(live, { fps: m.fps, colours: m.colours, size: m.size, title: m.title });
+    if (m.kind === "error" && !live.errors.includes(m.text) && live.errors.length < 8) live.errors.push(m.text);
+    if (m.kind === "warning" && !live.warnings.includes(m.text) && live.warnings.length < 8) live.warnings.push(m.text);
+    store.set("autos", autos);
+    if (m.kind !== "frame" || !running) draw(); else status();
+  });
+
+  // Opens every scene and variant in turn for a few seconds each.
+  $("runall").onclick = async () => {
+    if (running) { running = false; return; }
+    running = true;
+    $("runall").textContent = "Stop";
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (const t of TABS) {
+      for (let v = 0; v < t.variants.length && running; v++) {
+        load(t, v);
+        const mine = live;
+        for (let n = 0; n < 60 && running && !(mine.fps && mine.colours !== -1) && !mine.errors.length; n++) await wait(250);
+        await wait(700);
+      }
+    }
+    running = false;
+    $("runall").textContent = "Run every scene";
+    draw();
+    report();
+  };
+
+  function report() {
+    const lines = ["Susuki lab, " + new Date().toISOString().slice(0, 16).replace("T", " "), navigator.userAgent, ""];
+    for (const t of TABS) {
+      lines.push(t.name);
+      t.variants.forEach(([name], v) => {
+        const a = autos[key(t, v)];
+        const word = { ok: "ok", bad: "FAILED", part: "started, not measured", "": "not opened" }[verdict(a)];
+        lines.push(`  [${word}] ${name}` + (a && a.fps ? `: ${a.fps} fps, canvas ${a.size ? a.size.join(" x ") : "?"}` : "") + (a && a.colours === 1 ? ", flat colour" : ""));
+        for (const e of (a ? a.errors : [])) lines.push("      error: " + e.split("\n")[0]);
+        for (const w of (a ? a.warnings : [])) lines.push("      warning: " + w.split("\n")[0]);
+      });
+      t.look.forEach((text, n) => lines.push(`  ${{ yes: "(yes)", no: "(NO) " }[marks[t.id + "/" + n]] || "( ? )"} ${text}`));
+      lines.push("");
+    }
+    $("out").textContent = lines.join("\n");
+    $("box").showModal();
+  }
+  $("report").onclick = report;
+  $("shut").onclick = () => $("box").close();
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("out").textContent); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Select the text and copy it"; } };
+  $("reset").onclick = () => { marks = {}; autos = {}; store.set("marks", marks); store.set("autos", autos); load(tab, variant); };
+
+  // The address names the tab and the variant (#tiles/1), so a scene can be linked to.
+  const named = () => {
+    const [want, v] = location.hash.slice(1).split("/");
+    const t = TABS.find((t) => t.id === want) || TABS[0];
+    return [t, Math.min(Number(v) || 0, t.variants.length - 1)];
+  };
+  addEventListener("hashchange", () => { const [t, v] = named(); if (t !== tab || v !== variant) load(t, v); });
+  load(...named());
+</script>
+</body>
+</html>
