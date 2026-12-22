@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rainstrike</title>
+<meta name="description" content="A street fighter in a rain-soaked harbor. Explore six districts, parry strikes and throw rivals. Play Rainstrike in your browser.">
+<meta name="theme-color" content="#060e1a">
+<link rel="icon" href="data:,">
+<style>
+html,body { margin:0; overflow:hidden; background:#000; color:#defbff; height:100%; }
+canvas { display:block; width:100%; height:100%; outline:none; image-rendering:pixelated; touch-action:none; }
+#boot { position:fixed; inset:0; display:grid; place-content:center; text-align:center;
+        background:#060e1a; font:15px/1.5 monospace; padding:24px; }
+h1 { margin:0; font:bold italic clamp(30px,8vw,64px)/1 monospace; letter-spacing:-.05em; }
+h1 span { color:#ff4353; }
+#status { color:#6cffdc; margin:1.5rem auto 0; max-width:42ch; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Rainstrike. Use WASD to move, J to attack and Escape for controls."></canvas>
+<div id="boot">
+  <h1>RAIN<span>STRIKE</span></h1>
+  <div id="status" role="status">Loading the harbor…</div>
+  <noscript>Enable JavaScript to play.</noscript>
+</div>
+<script type="module">
+const game = document.querySelector("#game");
+const boot = document.querySelector("#boot");
+const status = document.querySelector("#status");
+let paused = false;
+window.rainstrikePause = value => { paused = value; };
+window.rainstrikeReady = () => {
+  boot.remove();
+  game.focus({preventScroll:true});
+};
+game.addEventListener("contextmenu", e => e.preventDefault());
+game.addEventListener("pointerdown", () => game.focus());
+function toggle() {
+  if (!document.fullscreenEnabled) return;
+  const change = document.fullscreenElement
+    ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  change.catch(console.warn);
+}
+game.addEventListener("dblclick", () => { if (!paused) toggle(); });
+addEventListener("keydown", e => {
+  if (paused && e.target === game && e.code === "Tab") e.preventDefault();
+  if (e.code === "KeyF" && !e.repeat && !e.metaKey && !e.ctrlKey) toggle();
+}, true);
+
+function fail(error) {
+  console.error(error);
+  status.textContent = "Could not start Rainstrike. Check your connection and WebGPU support, then reload.";
+}
+if (location.protocol === "file:" || !window.isSecureContext) {
+  status.textContent = "Open Rainstrike over HTTPS or on localhost to play.";
+} else if (!navigator.gpu) {
+  status.textContent = "Rainstrike needs a browser with WebGPU and hardware acceleration enabled.";
+} else {
+  addEventListener("unhandledrejection", e => fail(e.reason));
+  try {
+    const { default: init } = await import("./rainstrike.js?v=__BUILD_ID__");
+    await init({module_or_path:"./rainstrike_bg.wasm?v=__BUILD_ID__"});
+  } catch (error) {
+    fail(error);
+  }
+}
+</script>
+</body>
+</html>

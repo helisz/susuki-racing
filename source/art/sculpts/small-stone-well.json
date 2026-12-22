@@ -1,0 +1,24 @@
+{
+ "id": "small-stone-well",
+ "name": "a small stone well with a wooden roof and a bucket",
+ "w": 32,
+ "h": 32,
+ "count": 28,
+ "changes": [
+  {
+   "id": "c1",
+   "where": "all",
+   "prompt": "a small stone well with a wooden roof and a bucket",
+   "code": "\nvar STONE = [128, 130, 138], WOOD = [132, 96, 60], ROOF = [140,108,70], WATER = [58, 110, 150], ROPE = [196, 176, 130];\nvar cx = S.w / 2 - 0.5, cy = S.h / 2 - 0.5, R = 6;\nfunction ring(x, y, r0, r1) { var d = Math.hypot(x - cx, y - cy); return d >= r0 && d <= r1; }\nS.part(\"base\");\nS.shape(0, 0, 0, S.w - 1, S.h - 1, 0, function (x, y) { return ring(x, y, 0, R + 2.5); }, function (x, y, z) { return S.mul(STONE, 0.72 + S.hash(x, y, z) % 3 * 0.04); });\nS.part(\"wall\");\nS.shape(0, 0, 1, S.w - 1, S.h - 1, 6, function (x, y) { return ring(x, y, R - 2, R); }, function (x, y, z) {\n  var course = (z + (Math.floor(Math.atan2(y - cy, x - cx) * 3) & 1)) % 2;\n  return z === 6 ? S.mul(STONE, 1.12) : S.mul(STONE, course ? 0.92 : 0.8 + S.hash(x, y, z) % 4 * 0.02);\n});\nS.part(\"water\");\nS.shape(0, 0, 1, S.w - 1, S.h - 1, 3, function (x, y) { return ring(x, y, 0, R - 2.01); }, function (x, y, z) { return z === 3 ? S.mul(WATER, 0.9 + S.hash(x, y, 7) % 3 * 0.06) : S.mul(WATER, 0.5); });\nS.part(\"posts\");\n[-1, 1].forEach(function (s) { S.box(Math.round(cx + s * (R + 0.5)) - (s < 0 ? 1 : 0), Math.floor(cy), 1, Math.round(cx + s * (R + 0.5)) + (s > 0 ? 1 : 0), Math.ceil(cy), 19, function (x, y, z) { return S.mul(WOOD, 0.8 + (z % 4 === 0 ? 0.12 : 0)); }); });\nS.box(cx - R - 1, Math.floor(cy), 16, cx + R + 1, Math.ceil(cy), 17, S.mul(WOOD, 0.66));\nS.part(\"roof\");\nS.box(cx - R - 3, cy - 6, 19, cx + R + 3, cy + 6, 19, function (x, y, z) { return S.mul(ROOF, (Math.round(x) % 3 === 0 ? 0.78 : 0.95) + S.hash(x, y, 1) % 3 * 0.02); });\nS.box(cx - R - 3, cy - 6, 20, cx + R + 3, cy - 5, 20, S.mul(ROOF, 1.15)); S.box(cx - R - 3, cy + 5, 20, cx + R + 3, cy + 6, 20, S.mul(ROOF, 1.15));\nfor (var m = 0; m < 14; m++) if (S.hash(m, 3, 9) < 60) S.set(cx - R - 2 + S.hash(m, 1, 1) % (2 * R + 5), cy - 4 + S.hash(m, 2, 2) % 9, 20, [92, 134, 70]);\nS.part(\"bucket\");\nS.box(Math.floor(cx), Math.floor(cy), 8, Math.ceil(cx), Math.ceil(cy), 15, ROPE);\nS.shape(cx - 2, cy - 2, 5, cx + 2, cy + 2, 7, function (x, y, z) { var d = Math.hypot(x - cx, y - cy); return d <= 2.2 && (z === 5 || d >= 1.2); }, function (x, y, z) { return z === 7 ? [92, 94, 104] : S.mul(WOOD, 1.15); });\n",
+   "note": "Low well with a flat plank roof, mossy"
+  },
+  {
+   "id": "c2",
+   "where": "roof",
+   "prompt": "make it a thatched straw roof, thicker",
+   "code": "var cx=S.w/2-0.5, cy=S.h/2-0.5, STRAW=[150,124,72];\nS.erase(0,0,19,S.w-1,S.h-1,S.count-1);\nS.part(\"roof\");\nfor (var k=0;k<8;k++){ var rx=11-k*0.8, ry=8-k*1.4; if (ry<0.6) break;\n  S.shape(cx-rx,cy-ry,19+k,cx+rx,cy+ry,19+k,function(){return true;},function(x,y,z){ return S.mul(STRAW, 0.78+ (S.hash(x,y*3,z)%5)*0.05 + k*0.03); }); }\nfor (var x=Math.ceil(cx-11); x<=cx+11; x+=2) { S.set(x, Math.round(cy-8), 18, S.mul(STRAW,0.7)); S.set(x+1, Math.round(cy+8), 18, S.mul(STRAW,0.7)); }",
+   "note": "Heavier, darker old thatch with a ragged fringe",
+   "mask": "x4IBABMBDQATAQ0AEwENABMBDQATAQ0AAQEQAAIBDQABARAAAgENABMBDQATAQ0AEwENABMBDQATAQ0AEwHNBAATAQwAFQELABUBCwAVAQsAFQELABUBCwACARAAAwELAAIBEAADAQsAFQELABUBCwAVAQsAFQELABUBCwAVAQwAEwGNBAATAQwAFQEKABcBCQAXAQkAFwEJABcBCQAXAQkAAwECAAwBAgAEAQkAAwECAAwBAgAEAQkAFwEJABcBCQAXAQkAFwEJABcBCQAXAQoAFQEMABMBzQMAEwEMABUBCgAXAQgAGQEHABkBBwAZAQcAGQEHABkBBwAZAQcAGQEHABkBBwAZAQcAGQEHABkBBwAZAQcAGQEIABcBCgAVAQwAEwGtAwATAQwAFQEKABcBCAAZAQcAGQEIABcBCQAXAQkAFwEJABcBCQAXAQkAFwEJABcBCQAXAQkAFwEIABkBBwAZAQgAFwEKABUBDAATAc0DABMBDAAVAQoAFwEJABcBCgAVAQsAFQELABUBCwAVAQsAFQELABUBCwAVAQsAFQELABUBCgAXAQkAFwEKABUBDAATAY0EABMBDAAVAQsAFQEMABMBDQATAQ0AEwENABMBDQATAQ0AEwENABMBDQATAQ0AEwEMABUBCwAVAQwAEwHNBAATAQ0AEwEQAAEBKQABARMAAQElAAEBAwACASIAAQEWAAEBBAABAQEAAQE1AAEBCgABAQEAAQEvABMBDQATAaYiAA=="
+  }
+ ]
+}

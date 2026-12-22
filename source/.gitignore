@@ -1,0 +1,8 @@
+/target
+/out
+/.claude
+/web/pkg
+
+/web/img
+/.wrangler
+/web/rainstrike/

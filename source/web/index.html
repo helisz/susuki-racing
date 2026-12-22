@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Susuki: an agent-friendly engine for pixel-art games</title>
+<meta name="description" content="Susuki is an agent-friendly game engine for pixel-art games, running on WebGPU. Play the demos in the page.">
+<meta property="og:title" content="Susuki">
+<meta property="og:description" content="An agent-friendly game engine for pixel-art games, running on WebGPU. Play the demos in the page.">
+<meta property="og:image" content="https://susuki.baylel.games/img/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:url" content="https://susuki.baylel.games/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #14121f; color: #dfe3ee; font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 56px; }
+  .logo { display: block; width: min(520px, 100%); margin: 0 auto 8px; }
+  h1 { font-size: 22px; font-weight: 600; text-align: center; margin: 0 0 6px; }
+  .lead { text-align: center; color: #a9b3cc; margin: 0 auto 28px; max-width: 620px; }
+  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; justify-content: center; }
+  a.game { display: block; background: #1c1a2c; border: 1px solid #34304c; border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; }
+  a.game:hover, a.game:focus-visible { border-color: #7cce76; outline: none; }
+  a.game img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; image-rendering: pixelated; }
+  a.game div { padding: 12px 16px 16px; }
+  a.game h2 { font-size: 17px; margin: 0 0 4px; }
+  a.game p { margin: 0; color: #a9b3cc; font-size: 14px; }
+  .play { display: inline-block; margin-top: 10px; color: #7cce76; font-weight: 600; }
+  .agent { margin: 40px auto 0; max-width: 760px; }
+  .agent h2 { font-size: 19px; text-align: center; margin: 0 0 4px; }
+  .agent > p { text-align: center; color: #a9b3cc; margin: 0 0 16px; }
+  .box { background: #1c1a2c; border: 1px solid #34304c; border-radius: 10px; overflow: hidden; }
+  .bar { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid #34304c; }
+  .bar button { font: inherit; font-size: 14px; padding: 6px 14px; border: 1px solid transparent; border-radius: 6px; background: none; color: #a9b3cc; cursor: pointer; }
+  .bar button:hover { color: #dfe3ee; }
+  .bar button:focus-visible { outline: 2px solid #7cce76; }
+  .bar [aria-selected=true] { background: #2a2740; color: #dfe3ee; }
+  #copy { margin-left: auto; border-color: #7cce76; color: #7cce76; font-weight: 600; }
+  .box pre { margin: 0; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 ui-monospace, Consolas, monospace; }
+  .note { margin-top: 28px; color: #8e97b0; font-size: 14px; text-align: center; }
+  #nogpu { display: none; margin: 0 auto 24px; max-width: 620px; padding: 12px 16px; border: 1px solid #a8743a; border-radius: 8px; background: #2a2118; color: #f0d2a4; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="img/logo.svg" alt="Susuki">
+  <h1>An agent-friendly game engine for pixel-art games</h1>
+  <p class="lead">Worlds built from sprite stacks, drawn on your GPU with WebGPU. Art, levels and games are all code and text files, and a coding agent can check its own work from the command line. The demos below run entirely in your browser.</p>
+  <p id="nogpu">This browser does not have WebGPU turned on, so the demos cannot start here. They run in current Chrome and Edge, and in Safari and Firefox versions that have WebGPU.</p>
+  <div class="games">
+    <a class="game" href="play.html?game=field">
+      <img src="img/field.png" alt="A swordsman fights bandits in a shrine yard">
+      <div><h2>The field</h2><p>A windy meadow at dusk. Walk the path to the shrine and fight the bandits waiting there. With sound.</p><span class="play">Play</span></div>
+    </a>
+    <a class="game" href="rainstrike/">
+      <img src="img/rainstrike.png" alt="A fighter lands a kick beside the station in the rain">
+      <div><h2>Rainstrike</h2><p>Cross the harbor on foot. Dodge, parry and throw rivals in six rain-soaked districts.</p><span class="play">Play</span></div>
+    </a>
+    <a class="game" href="play.html?game=viraj">
+      <img src="img/viraj.png" alt="A rally car jumps over a crest on the Bozburun coast">
+      <div><h2>Aegean Rally</h2><p>Race three rivals or chase the clock across ten stages. Pick one of 26 cars and drive by day or night.</p><span class="play">Play</span></div>
+    </a>
+  </div>
+  <section class="agent">
+    <h2>Make a game with your agent</h2>
+    <p>Paste this into Claude Code or Codex. It installs the engine, tests it and asks what you want to build.</p>
+    <div class="box">
+      <div class="bar">
+        <div role="tablist" aria-label="Coding agent">
+          <button role="tab" id="tab-claude" aria-controls="claude" aria-selected="true" tabindex="0">Claude Code</button>
+          <button role="tab" id="tab-codex" aria-controls="codex" aria-selected="false" tabindex="-1">Codex</button>
+        </div>
+        <button id="copy">Copy prompt</button>
+      </div>
+      <pre role="tabpanel" id="claude" aria-labelledby="tab-claude">Install Susuki, a pixel-art game engine in Rust and WebGPU, and make a game with me.
+
+1. Clone it without the large rally example:
+   git clone --filter=blob:none --no-checkout https://github.com/Baylel-Games/susuki
+   cd susuki
+   git sparse-checkout set --no-cone '*' '!examples/viraj/**'
+   git checkout main
+2. Read AGENTS.md in full and follow it. CLAUDE.md points to it, but you were not started in this folder, so open it yourself.
+3. Check that Rust is installed. If it is not, ask me before you install it.
+4. Check that the engine works here:
+   cargo test --release
+   cargo run --release --example field -- --bench --scene fight-test
+5. Ask me what game I want to make. Then start from the starter game that AGENTS.md suggests for it, build a small first version, test it with --bench, look at a screenshot yourself and show it to me. Do not open a game window without telling me.</pre>
+      <pre role="tabpanel" id="codex" aria-labelledby="tab-codex" hidden>Install Susuki, a pixel-art game engine in Rust and WebGPU, and make a game with me.
+
+1. Clone it without the large rally example:
+   git clone --filter=blob:none --no-checkout https://github.com/Baylel-Games/susuki
+   cd susuki
+   git sparse-checkout set --no-cone '*' '!examples/viraj/**'
+   git checkout main
+2. Read AGENTS.md in full and follow it.
+3. Check that Rust is installed. If it is not, ask me before you install it.
+4. Check that the engine works here:
+   cargo test --release
+   cargo run --release --example field -- --bench --scene fight-test
+   Cloning and the first build need the network, and drawing needs the GPU. If your sandbox blocks either, ask me to approve running the command outside it.
+5. Ask me what game I want to make. Then start from the starter game that AGENTS.md suggests for it, build a small first version, test it with --bench, look at a screenshot yourself and show it to me. Do not open a game window without telling me.</pre>
+    </div>
+  </section>
+  <p class="note">Keyboard, mouse or gamepad. A prototype by Baylel Games. <a href="https://github.com/Baylel-Games/susuki" style="color:#7cce76">Source on GitHub</a>, <a href="https://github.com/Baylel-Games/susuki/releases/tag/v0.1.0" style="color:#7cce76">release 0.1.0</a>. <a href="lab.html" style="color:#7cce76">Engine test page</a>: every feature as a small live scene.</p>
+</main>
+<script>if (!navigator.gpu) document.getElementById("nogpu").style.display = "block";</script>
+<script>
+  const tabs = [...document.querySelectorAll("[role=tab]")], copy = document.getElementById("copy");
+  const panel = (tab) => document.getElementById(tab.getAttribute("aria-controls"));
+  const pick = (tab) => {
+    for (const t of tabs) {
+      t.setAttribute("aria-selected", t === tab);
+      t.tabIndex = t === tab ? 0 : -1;
+      panel(t).hidden = t !== tab;
+    }
+  };
+  for (const [i, tab] of tabs.entries()) {
+    tab.onclick = () => pick(tab);
+    tab.onkeydown = (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const next = tabs[(i + 1) % tabs.length];
+      pick(next);
+      next.focus();
+    };
+  }
+  copy.onclick = async () => {
+    const text = panel(tabs.find((t) => t.tabIndex === 0));
+    try {
+      await navigator.clipboard.writeText(text.textContent);
+      copy.textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren(text);
+      copy.textContent = "Press Ctrl+C";
+    }
+    setTimeout(() => (copy.textContent = "Copy prompt"), 2000);
+  };
+</script>
+</body>
+</html>

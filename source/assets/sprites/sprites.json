@@ -1,0 +1,219 @@
+{
+ "sheets": [
+  {
+   "id": "swordsman",
+   "file": "sprites/swordsman.png",
+   "frameW": 64,
+   "frameH": 64,
+   "pivot": [32, 46],
+   "height": 30,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "dirs": 8,
+     "frames": 4,
+     "fps": 6,
+     "loop": true
+    },
+    "run": {
+     "row": 8,
+     "dirs": 8,
+     "frames": 8,
+     "fps": 12,
+     "loop": true
+    },
+    "slash": {
+     "row": 16,
+     "dirs": 8,
+     "frames": 8,
+     "fps": 18,
+     "loop": false
+    },
+    "dash": {
+     "row": 24,
+     "dirs": 8,
+     "frames": 4,
+     "fps": 14,
+     "loop": true
+    },
+    "hurt": {
+     "row": 32,
+     "dirs": 8,
+     "frames": 3,
+     "fps": 10,
+     "loop": false
+    },
+    "die": {
+     "row": 40,
+     "dirs": 8,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "bandit",
+   "file": "sprites/bandit.png",
+   "frameW": 64,
+   "frameH": 64,
+   "pivot": [32, 46],
+   "height": 30,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "dirs": 8,
+     "frames": 4,
+     "fps": 5,
+     "loop": true
+    },
+    "run": {
+     "row": 8,
+     "dirs": 8,
+     "frames": 8,
+     "fps": 11,
+     "loop": true
+    },
+    "slash": {
+     "row": 16,
+     "dirs": 8,
+     "frames": 8,
+     "fps": 16,
+     "loop": false
+    },
+    "hurt": {
+     "row": 24,
+     "dirs": 8,
+     "frames": 3,
+     "fps": 10,
+     "loop": false
+    },
+    "die": {
+     "row": 32,
+     "dirs": 8,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "slash",
+   "file": "sprites/slash.png",
+   "frameW": 64,
+   "frameH": 48,
+   "pivot": [32, 36],
+   "height": 14,
+   "additive": true,
+   "glow": true,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 6,
+     "fps": 20,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "spark",
+   "file": "sprites/spark.png",
+   "frameW": 24,
+   "frameH": 24,
+   "pivot": [12, 12],
+   "height": 12,
+   "additive": true,
+   "glow": true,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 5,
+     "fps": 20,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "dust",
+   "file": "sprites/dust.png",
+   "frameW": 24,
+   "frameH": 24,
+   "pivot": [12, 20],
+   "height": 12,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "petal",
+   "file": "sprites/petal.png",
+   "frameW": 16,
+   "frameH": 16,
+   "pivot": [8, 8],
+   "height": 8,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 8,
+     "fps": 10,
+     "loop": true
+    }
+   }
+  },
+  {
+   "id": "blood",
+   "file": "sprites/blood.png",
+   "frameW": 24,
+   "frameH": 24,
+   "pivot": [12, 12],
+   "height": 12,
+   "additive": false,
+   "glow": false,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 6,
+     "fps": 14,
+     "loop": false
+    }
+   }
+  },
+  {
+   "id": "hit",
+   "file": "sprites/hit.png",
+   "frameW": 32,
+   "frameH": 32,
+   "pivot": [16, 16],
+   "height": 16,
+   "additive": true,
+   "glow": true,
+   "anims": {
+    "play": {
+     "row": 0,
+     "dirs": 1,
+     "frames": 5,
+     "fps": 20,
+     "loop": false
+    }
+   }
+  }
+ ]
+}

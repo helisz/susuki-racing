@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sector Zero (Bio-Purge)</title>
+<meta name="description" content="Sector Zero (Bio-Purge): a twin-stick shooter in a dark underground lab. A Susuki game running on WebGPU.">
+<meta name="theme-color" content="#06090f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2308101c'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2368ecff'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+html,body { margin:0; height:100%; background:#04070d; color:#e8f2ff; overflow:hidden; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+canvas { display:block; width:100vw; height:100vh; outline:none; image-rendering:pixelated; background:#04070d; touch-action:none; }
+#load { position:fixed; inset:0; display:grid; place-content:center; gap:14px; justify-items:center; text-align:center; padding:24px;
+        background:radial-gradient(circle at 50% 42%,#12243b 0,#060b14 55%,#03060b 100%); }
+#load h1 { margin:0; font:900 clamp(34px,9vw,76px)/0.95 ui-monospace,monospace; letter-spacing:.08em; color:#eaf8ff;
+           text-shadow:0 0 18px rgba(104,236,255,.55), 0 0 42px rgba(104,236,255,.25); }
+#load h1 span { color:#ffb14a; text-shadow:0 0 18px rgba(255,150,60,.6); }
+#load .sub { color:#8fb3cc; letter-spacing:.22em; font-size:clamp(10px,2.4vw,13px); text-transform:uppercase; }
+#bar { width:min(280px,64vw); height:8px; border:1px solid #2f5877; background:#08111c; }
+#fill { width:0; height:100%; background:linear-gradient(90deg,#1b7f9e,#68ecff); transition:width .08s linear; }
+#what { color:#cfe6f5; font-size:14px; min-height:1.4em; max-width:46ch; }
+#how { color:#7b96ab; font-size:12px; line-height:1.7; max-width:54ch; }
+#how b { color:#d7ecfb; font-weight:600; }
+#foot { position:fixed; left:0; right:0; bottom:8px; text-align:center; color:#4f6a7e; font-size:11px; pointer-events:none; }
+noscript { color:#ffb14a; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Sector Zero (Bio-Purge). A twin-stick shooter in a dark lab. WASD moves, mouse aims, left mouse fires, Space dashes, Q and E switch guns, F toggles the flashlight."></canvas>
+<div id="load">
+  <h1>SECTOR <span>ZERO</span></h1>
+  <div class="sub">Bio-Purge // Lab 07 // Containment</div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="what" role="status">Booting the lab…</div>
+  <div id="how"><b>WASD</b> move &nbsp;·&nbsp; <b>Mouse</b> aim &nbsp;·&nbsp; <b>LMB</b> fire &nbsp;·&nbsp; <b>Space</b> dash &nbsp;·&nbsp; <b>Q/E</b> guns &nbsp;·&nbsp; <b>F</b> light &nbsp;·&nbsp; <b>Esc</b> pause</div>
+  <noscript>Enable JavaScript to play.</noscript>
+</div>
+<div id="foot">A Susuki game &middot; Rust + WebGPU &middot; needs a current Chrome, Edge or Safari with WebGPU</div>
+<script type="module">
+const canvas = document.getElementById("game"), load = document.getElementById("load");
+const what = document.getElementById("what"), fill = document.getElementById("fill");
+document.title = "Sector Zero (Bio-Purge)";
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("click", () => canvas.focus());
+addEventListener("keydown", () => canvas.focus());
+function fail(text) {
+  console.error(text);
+  what.textContent = text;
+  document.getElementById("bar").style.display = "none";
+}
+if (!window.isSecureContext) {
+  fail("Open Sector Zero over HTTPS (or localhost) to play.");
+} else if (!navigator.gpu) {
+  fail("This browser has no WebGPU. Try a current Chrome or Edge with hardware acceleration on.");
+} else {
+  try {
+    const response = await fetch("./sectorzero_bg.wasm");
+    if (!response.ok) throw new Error("could not download the game (" + response.status + ")");
+    const total = Number(response.headers.get("Content-Length")) || 0;
+    const reader = response.body.getReader(), parts = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      if (total) fill.style.width = Math.min(100, (got / total) * 100) + "%";
+    }
+    const bytes = new Uint8Array(got);
+    let at = 0;
+    for (const part of parts) { bytes.set(part, at); at += part.length; }
+    what.textContent = "Starting the fight…";
+    const { default: init } = await import("./sectorzero.js");
+    try {
+      await init({ module_or_path: bytes });
+    } catch (e) {
+      // winit's web event loop leaves start() by throwing on purpose; anything else is a real error
+      if (!String(e).includes("Using exceptions for control flow")) throw e;
+    }
+    load.style.display = "none";
+    canvas.focus();
+  } catch (e) {
+    fail("Could not start Sector Zero: " + (e && e.message ? e.message : e));
+  }
+}
+</script>
+</body>
+</html>
