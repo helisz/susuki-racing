@@ -39,12 +39,15 @@ flashlight and emergency lighting system, a full HUD and menus, and sounds made 
 
 ## Pages deployment
 
-- **GitHub Pages:** pushing this branch runs `.github/workflows/pages.yml`, which enables Pages if needed and deploys
-  `public/` as the Pages artifact. The live address is
-  <https://helisz.github.io/susuki-racing/>.
+- **GitHub Pages:** pushing this branch runs `.github/workflows/pages.yml`, which uploads `public/` as the Pages
+  artifact and deploys it. The address is <https://helisz.github.io/susuki-racing/>.
+  **One setting is still needed:** GitHub Pages was not enabled on the repository yet, and the SSH push used here has
+  no repository-admin API permission, so the first workflow run stopped at "Configure GitHub Pages". Enable it once in
+  **Settings → Pages → Build and deployment → Source: GitHub Actions**, then re-run the "Deploy Sector Zero to GitHub
+  Pages" workflow (or push to `prod` again); the site will then be live at the link above.
 - **GitLab Pages:** this workspace had no GitLab remote or credentials to deploy to. `.gitlab-ci.yml` is ready: if
   the repository is pushed/mirrored to GitLab, its `pages` job publishes `public/` and GitLab serves it at the
-  project's Pages URL.
+  project's Pages URL (`https://<group>.gitlab.io/<project>/`).
 
 ## Build and test from source
 
